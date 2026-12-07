@@ -62,3 +62,37 @@ class PortfolioSerializer(serializers.ModelSerializer):
     class Meta:
         model = Portfolio
         fields = '__all__'
+
+class PortfolioPerformanceSerializer(serializers.Serializer):
+    initial_balance = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+    deposits = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+    withdrawals = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+    realized_pnl = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+    unrealized_pnl = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+    balance = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+    equity = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+    total_return_percent = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )

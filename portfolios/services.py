@@ -47,3 +47,21 @@ def get_portfolio_summary(portfolio):
         'balance': balance,
         'equity': equity,
     }
+
+def get_portfolio_performance(portfolio):
+    summary = get_portfolio_summary(portfolio)
+
+    initial_balance = summary['initial_balance']
+    equity = summary['equity']
+
+    if initial_balance:
+        total_return = (
+            (equity - initial_balance) / initial_balance
+        ) * Decimal('100')
+    else:
+        total_return = Decimal('0.00')
+
+    return {
+        **summary,
+        'total_return_percent': total_return,
+    }

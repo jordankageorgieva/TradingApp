@@ -1,6 +1,7 @@
 from django.urls import path, include
 
-from portfolios.views import PortfolioSummaryAPIView, PortfolioListAPIView, PortfolioDetailView
+from portfolios.views import PortfolioSummaryAPIView, PortfolioListAPIView, PortfolioDetailView, \
+    PortfolioPerformanceView
 
 urlpatterns =[
     # path(
@@ -8,6 +9,7 @@ urlpatterns =[
     #     PortfolioSummaryAPIView.as_view(),
     #     name='portfolio-summary'
     # ),
+    # ====================
     path(
         '',
         PortfolioListAPIView.as_view(),
@@ -23,6 +25,12 @@ urlpatterns =[
         PortfolioDetailView.as_view(),
         name='portfolio-detail'
     ),
+    path(
+        '<int:pk>/performance/',
+        PortfolioPerformanceView.as_view(),
+        name='portfolio-performance'
+    ),
+    #=======================
     # path('api/portfolios/<int:portfolio_id>/', include([
     #     path(
     #         '',
