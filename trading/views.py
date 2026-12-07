@@ -4,6 +4,7 @@ from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 
+from portfolios.pagination import PortfolioPagination
 from trading.models import Trade
 from trading.serializers import TradeSerializer
 
@@ -24,12 +25,28 @@ from trading.serializers import TradeSerializer
             location=OpenApiParameter.QUERY,
             required=False,
             description='Filter trades by side: BUY or SELL'
+        ),
+        OpenApiParameter(
+            name='instrument',
+            type=OpenApiTypes.INT,
+            location=OpenApiParameter.QUERY,
+            required=False,
+            description='Filter trades by instrument ID'
+        ),
+        OpenApiParameter(
+            name='ordering',
+            type=OpenApiTypes.STR,
+            location=OpenApiParameter.QUERY,
+            required=False,
+            description='Order trades by opening date (opened_at), closing date (closed_at), profit/loss (profit_loss) or entry price (entry_price)'
         )
     ]
 )
 class TradeListAPIView(ListAPIView):
     serializer_class = TradeSerializer
     permission_classes = [IsAuthenticated]
+    # we use already defined pagination class for portfolios, as it is the same for trades
+    pagination_class = PortfolioPagination
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
@@ -40,13 +57,31 @@ class TradeListAPIView(ListAPIView):
         )
 
         status = self.request.query_params.get('status')
-
         if status:
             queryset = queryset.filter(status=status.upper())
 
         side = self.request.query_params.get('side')
-
         if side:
             queryset = queryset.filter(side=side.upper())
+
+        instrument = self.request.query_params.get('instrument')
+        if instrument:
+            queryset = queryset.filter(instrument_id=instrument)
+
+        ordering = self.request.query_params.get('ordering')
+
+        allowed_ordering = [
+            'opened_at',
+            '-opened_at',
+            'closed_at',
+            '-closed_at',
+            'profit_loss',
+            '-profit_loss',
+            'entry_price',
+            '-entry_price',
+        ]
+
+        if ordering in allowed_ordering:
+            queryset = queryset.order_by(ordering)
 
         return queryset
