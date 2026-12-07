@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from portfolios.models import Portfolio
+from portfolios.pagination import PortfolioPagination
 from portfolios.serializers import PortfolioSummarySerializer, PortfolioListSerializer, PortfolioSerializer, \
     PortfolioPerformanceSerializer
 from portfolios.services import get_portfolio_summary, get_portfolio_performance
@@ -62,6 +63,7 @@ class PortfolioSummaryAPIView(APIView):
 class PortfolioListAPIView(ListAPIView):
     serializer_class = PortfolioListSerializer
     permission_classes = [IsAuthenticated]
+    pagination_class = PortfolioPagination
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
