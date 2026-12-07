@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import IsAuthenticated
 
 from portfolios.pagination import PortfolioPagination
@@ -85,3 +85,16 @@ class TradeListAPIView(ListAPIView):
             queryset = queryset.order_by(ordering)
 
         return queryset
+
+class TradeDetailAPIView(RetrieveAPIView):
+    serializer_class = TradeSerializer
+    permission_classes = [IsAuthenticated]
+    lookup_field = 'pk'
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Trade.objects.none()
+
+        return Trade.objects.filter(
+            portfolio__user=self.request.user
+        )
