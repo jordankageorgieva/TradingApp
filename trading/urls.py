@@ -1,8 +1,10 @@
 from django.urls import path
 
-from trading.views import TradeListAPIView, TradeDetailAPIView
+from trading.views import TradeListAPIView, TradeDetailAPIView, TradeCreateAPIView, TradeCloseAPIView
 
 urlpatterns = [
     path('', TradeListAPIView.as_view(), name='trade-list'),
     path('<int:pk>/', TradeDetailAPIView.as_view(), name='trade-detail'),
+    path('create/', TradeCreateAPIView.as_view(), name='trade-create'),
+    path('close/<int:pk>/', TradeCloseAPIView.as_view(), name='trade-close'),
 ]

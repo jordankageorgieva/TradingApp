@@ -1,12 +1,12 @@
-from django.shortcuts import render
+from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView, CreateAPIView, UpdateAPIView
 from rest_framework.permissions import IsAuthenticated
 
 from portfolios.pagination import PortfolioPagination
 from trading.models import Trade
-from trading.serializers import TradeSerializer
+from trading.serializers import TradeSerializer, TradeCreateSerializer, TradeCloseSerializer
 
 
 # Create your views here.
@@ -98,3 +98,36 @@ class TradeDetailAPIView(RetrieveAPIView):
         return Trade.objects.filter(
             portfolio__user=self.request.user
         )
+
+class TradeCreateAPIView(CreateAPIView):
+    serializer_class = TradeCreateSerializer
+    permission_classes = [IsAuthenticated]
+
+
+def calculate_profit_loss(trade):
+    if trade.side == 'BUY':
+        difference = trade.exit_price - trade.entry_price
+    else:
+        difference = trade.entry_price - trade.exit_price
+
+    return difference * trade.quantity
+
+
+class TradeCloseAPIView(UpdateAPIView):
+    serializer_class = TradeCloseSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Trade.objects.filter(
+            portfolio__user=self.request.user,
+            status='OPEN'
+        )
+
+    def perform_update(self, serializer):
+        trade = serializer.save(
+            status='CLOSED',
+            closed_at=timezone.now()
+        )
+
+        trade.profit_loss = calculate_profit_loss(trade)
+        trade.save(update_fields=['profit_loss'])
