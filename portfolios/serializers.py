@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from portfolios.models import Portfolio
+from portfolios.services import get_portfolio_summary
 from positions.serializers import PositionSerializer
 from trading.serializers import TradeSerializer
 from transactions.serializers import TransactionSerializer
@@ -59,9 +60,14 @@ class PortfolioSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    summary = serializers.SerializerMethodField()
+
     class Meta:
         model = Portfolio
         fields = '__all__'
+
+    def get_summary(self, obj):
+        return get_portfolio_summary(obj)
 
 class PortfolioPerformanceSerializer(serializers.Serializer):
     initial_balance = serializers.DecimalField(

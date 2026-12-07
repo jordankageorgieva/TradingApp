@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -40,6 +41,24 @@ class PortfolioSummaryAPIView(APIView):
         serializer = PortfolioSummarySerializer(summary)
         return Response(serializer.data)
 
+@extend_schema(
+    parameters=[
+        OpenApiParameter(
+            name='is_active',
+            type=OpenApiTypes.BOOL,
+            location=OpenApiParameter.QUERY,
+            required=False,
+            description='Filter portfolios by active status'
+        ),
+        OpenApiParameter(
+            name='ordering',
+            type=OpenApiTypes.STR,
+            location=OpenApiParameter.QUERY,
+            required=False,
+            description='Order portfolios by name, balance or creation date'
+        )
+    ]
+)
 class PortfolioListAPIView(ListAPIView):
     serializer_class = PortfolioListSerializer
     permission_classes = [IsAuthenticated]
@@ -47,9 +66,31 @@ class PortfolioListAPIView(ListAPIView):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Portfolio.objects.none()
-        return Portfolio.objects.filter(
+
+        queryset = Portfolio.objects.filter(
             user=self.request.user
         )
+
+        ordering = self.request.query_params.get('ordering')
+
+        allowed_ordering = [
+            'name',
+            '-name',
+            'current_balance',
+            '-current_balance',
+            'created_at',
+            '-created_at',
+        ]
+
+        if ordering in allowed_ordering:
+            queryset = queryset.order_by(ordering)
+
+        is_active = self.request.query_params.get('is_active')
+
+        if is_active is not None:
+            queryset = queryset.filter(is_active=is_active.lower() == 'true')
+
+        return queryset
 
 class PortfolioDetailView(RetrieveAPIView):
     # queryset = Portfolio.objects.all()
