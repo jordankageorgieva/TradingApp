@@ -27,6 +27,7 @@ urlpatterns = [
     path('auth/', include('accounts.urls')),
     path('todos/', include('todos.urls')),
     path('api/portfolios/', include('portfolios.urls')),
+    path('api/trades/', include('trading.urls')),
     path("admin/", admin.site.urls),
 
 ]
