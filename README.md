@@ -21,16 +21,26 @@ A Django REST Framework application for managing trading portfolios, financial i
 - Trade creation and closing
 - Realized and unrealized Profit/Loss calculations
 - Portfolio balance and equity summary
-- API documentation
+- API documentation (Swagger / OpenAPI)
+- Request logging middleware with HTTP status-based log levels
+- Health check API endpoint
+- Redis integration for market price caching with configurable TTL
+- External market data integration using Twelve Data API
+- Market price API endpoint
+- Database backup and restore using Django fixtures
+- Custom Django management command for loading database data
+- Automated tests for core functionality and market price caching
 
 ## Project Structure
 
 - `accounts` – user authentication
-- `instruments` – financial instruments
+- `core` – core functionality, health check endpoint and custom management commands
+- `instruments` – financial instruments and external market data integration
 - `portfolios` – portfolio management and summary
 - `positions` – open trading positions
 - `trading` – trade management and Profit/Loss calculations
 - `transactions` – deposits and withdrawals
+- `middleware` – custom request logging middleware
 
 ## Installation
 
