@@ -99,3 +99,38 @@ After starting the development server, open:
 ## License
 
 This project was developed as a personal educational project.
+
+
+## Portfolio Snapshots
+
+TradingApp supports daily portfolio snapshots to track historical portfolio performance.
+
+Each snapshot stores:
+- Initial balance
+- Deposits and withdrawals
+- Realized profit/loss
+- Unrealized profit/loss
+- Balance
+- Equity
+
+### Create Portfolio Snapshots
+
+Snapshots can be generated manually using the Django management command:
+
+```bash
+python manage.py create_portfolio_snapshots
+```
+
+The command:
+- Processes all active portfolios.
+- Uses the portfolio summary service to calculate financial values.
+- Creates one snapshot per portfolio per day.
+- Prevents duplicate snapshots for the same portfolio and date.
+
+### Automated Execution
+
+The management command can be scheduled to run daily.
+
+For local development, it can be executed using Windows Task Scheduler.
+
+For production deployment, it can be scheduled using Linux Cron or Celery Beat.

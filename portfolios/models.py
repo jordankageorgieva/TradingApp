@@ -41,3 +41,64 @@ class Portfolio(models.Model):
 
     def __str__(self):
         return f'{self.name} - {self.user}'
+
+
+class PortfolioSnapshot(models.Model):
+
+    portfolio = models.ForeignKey(
+        Portfolio,
+        on_delete=models.CASCADE,
+        related_name='snapshots'
+    )
+
+    snapshot_date = models.DateField()
+
+    initial_balance = models.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+
+    deposits = models.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+
+    withdrawals = models.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+
+    realized_pnl = models.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+
+    unrealized_pnl = models.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+
+    balance = models.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+
+    equity = models.DecimalField(
+        max_digits=14,
+        decimal_places=2
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-snapshot_date']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['portfolio', 'snapshot_date'],
+                name='unique_portfolio_snapshot_per_day'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.portfolio.name} - {self.snapshot_date}'
+
