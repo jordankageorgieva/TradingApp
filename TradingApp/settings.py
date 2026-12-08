@@ -43,6 +43,7 @@ PROJECT_APPS = [
     'trading',
     'transactions',
     'positions',
+    'core',
 ]
 
 INSTALLED_APPS = [

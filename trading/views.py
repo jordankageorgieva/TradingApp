@@ -133,19 +133,3 @@ class TradeCloseAPIView(UpdateAPIView):
 
         trade.profit_loss = calculate_profit_loss(trade)
         trade.save(update_fields=['profit_loss'])
-
-# it is not a good idea to have a view that raises an exception, but it is useful for testing error handling in the frontend
-class TestErrorView(APIView):
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        raise Exception("Test server error")
-
-class HealthCheckView(APIView):
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        return Response({
-            'status': 'ok',
-            'message': 'TradingApp is running'
-        })
