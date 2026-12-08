@@ -153,4 +153,32 @@ python manage.py test portfolios
 
 Django automatically creates a temporary test database and destroys it after the tests finish.
 
+## Database Backup and Restore
 
+The project includes a database export and loading mechanism using Django fixtures.
+
+### Export database data
+
+To export database records into a JSON fixture:
+
+```bash
+python manage.py dumpdata --natural-foreign --natural-primary --indent 2 --exclude contenttypes --exclude auth.permission --exclude admin.logentry > data_backup.json
+```
+
+### Validate the backup
+
+```bash
+python -m json.tool data_backup.json
+```
+
+### Load database data
+
+To restore the exported data into the configured database:
+
+```bash
+python manage.py load_data
+```
+
+The custom `load_data` management command loads records from `data_backup.json` located in the project root.
+
+**Note:** Load the fixture into an empty or appropriately prepared database to avoid duplicate records. The backup includes application data and user records.
