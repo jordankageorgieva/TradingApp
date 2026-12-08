@@ -89,15 +89,19 @@ python manage.py runserver
 
 ## API Endpoints
 
-| Endpoint | Description |
+| **Endpoint** | **Description** |
 |---|---|
-| `/auth/` | Authentication |
-| `/api/portfolios/` | Portfolio API |
+| `/auth/` | User authentication |
+| `/api/portfolios/` | Portfolio management and summary |
+| `/api/portfolios/<id>/performance/` | Portfolio performance and return metrics |
 | `/api/trades/` | Trading API |
+| `/api/market-data/` | Market data retrieval |
 | `/api/schema/` | OpenAPI schema |
 | `/api/schema/swagger-ui/` | Swagger UI |
 | `/api/schema/redoc/` | ReDoc |
+| `/api/health/` | API health check |
 | `/admin/` | Django Admin |
+
 
 ## API Documentation
 
