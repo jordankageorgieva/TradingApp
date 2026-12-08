@@ -2,7 +2,9 @@ from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import ListAPIView, RetrieveAPIView, CreateAPIView, UpdateAPIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from portfolios.pagination import PortfolioPagination
 from trading.models import Trade
@@ -131,3 +133,19 @@ class TradeCloseAPIView(UpdateAPIView):
 
         trade.profit_loss = calculate_profit_loss(trade)
         trade.save(update_fields=['profit_loss'])
+
+# it is not a good idea to have a view that raises an exception, but it is useful for testing error handling in the frontend
+class TestErrorView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        raise Exception("Test server error")
+
+class HealthCheckView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({
+            'status': 'ok',
+            'message': 'TradingApp is running'
+        })

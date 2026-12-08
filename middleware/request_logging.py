@@ -23,7 +23,15 @@ class RequestLoggingMiddleware:
 
         logger = logging.getLogger(__name__)
 
-        logger.info(
+        if status_code >= 500:
+            log_level = logging.ERROR
+        elif status_code >= 400:
+            log_level = logging.WARNING
+        else:
+            log_level = logging.INFO
+
+        logger.log(
+            log_level,
             '%s %s | user=%s | status=%s | %.2fms',
             method,
             path,
