@@ -1,0 +1,11 @@
+GET /api/schema/swagger-ui/ | user=anonymous | status=200 | 109.17ms
+GET /api/schema/ | user=anonymous | status=200 | 317.14ms
+GET /api/portfolios/1/summary/ | user=anonymous | status=401 | 2.30ms
+POST /auth/login/ | user=anonymous | status=200 | 2059.20ms
+GET /api/portfolios/1/summary/ | user=test | status=200 | 158.92ms
+GET /api/portfolios/ | user=test | status=200 | 529.21ms
+GET /api/portfolios/ | user=test | status=200 | 117.68ms
+GET /api/portfolios/ | user=test | status=200 | 123.83ms
+GET /api/portfolios/ | user=test | status=200 | 124.31ms
+GET /api/portfolios/ | user=test | status=200 | 126.49ms
+GET /api/portfolios/ | user=test | status=200 | 147.04ms
