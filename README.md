@@ -134,3 +134,23 @@ The management command can be scheduled to run daily.
 For local development, it can be executed using Windows Task Scheduler.
 
 For production deployment, it can be scheduled using Linux Cron or Celery Beat.
+
+## Running Tests
+
+To run all automated tests:
+
+```bash
+python manage.py test
+```
+
+To run tests for a specific application:
+
+```bash
+python manage.py test core
+python manage.py test trading
+python manage.py test portfolios
+```
+
+Django automatically creates a temporary test database and destroys it after the tests finish.
+
+
