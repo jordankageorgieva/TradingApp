@@ -8,3 +8,6 @@ db.sqlite3
 .env
 .pytest_cache/
 .coverage
+# Application logs
+logs/
+*.log
