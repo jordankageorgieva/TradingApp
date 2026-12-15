@@ -31,6 +31,12 @@ class Portfolio(models.Model):
         related_name='portfolios'
     )
 
+    instruments = models.ManyToManyField(
+        'instruments.Instrument',
+        related_name='portfolios',
+        blank=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)

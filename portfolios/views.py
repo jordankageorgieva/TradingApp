@@ -56,7 +56,7 @@ class PortfolioSummaryAPIView(APIView):
             type=OpenApiTypes.STR,
             location=OpenApiParameter.QUERY,
             required=False,
-            description='Order portfolios by name, balance or creation date'
+            description='Order portfolios by name, balance(current_balance) or creation date(created_at)'
         )
     ]
 )
