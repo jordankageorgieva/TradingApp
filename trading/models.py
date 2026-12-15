@@ -1,4 +1,6 @@
 from django.db import models
+from django.utils import timezone
+
 
 # Create your models here.
 class Trade(models.Model):
@@ -59,6 +61,13 @@ class Trade(models.Model):
         decimal_places=4
     )
 
+    planned_risk = models.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
     profit_loss = models.DecimalField(
         max_digits=14,
         decimal_places=2,
@@ -85,3 +94,24 @@ class Trade(models.Model):
 
     def __str__(self):
         return f'{self.instrument.symbol} - {self.side}'
+
+    def close(self, exit_price):
+        if self.status == self.TradeStatus.CLOSED:
+            raise ValueError('Trade is already closed.')
+
+        if exit_price <= 0:
+            raise ValueError('Exit price must be greater than zero.')
+
+        if self.side == self.TradeSide.BUY:
+            result = (exit_price - self.entry_price) * self.quantity
+            self.profit_loss = round(result, 2)
+
+        else:  # SELL
+            result = (self.entry_price - exit_price) * self.quantity
+            self.profit_loss = round(result, 2)
+
+        self.exit_price = exit_price
+        self.status = self.TradeStatus.CLOSED
+        self.closed_at = timezone.now()
+
+        self.save()
