@@ -93,6 +93,23 @@ class TradeCreateSerializer(serializers.ModelSerializer):
 
 class TradeCloseSerializer(serializers.ModelSerializer):
 
+    # exit_price = serializers.DecimalField(
+    #     max_digits=14,
+    #     decimal_places=5,
+    #     required=True
+    # )
+
     class Meta:
         model = Trade
         fields = ['exit_price']
+
+    def validate_exit_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                'Exit price must be greater than zero.'
+            )
+        return value
+
+    def update(self, instance, validated_data):
+        instance.close(validated_data['exit_price'])
+        return instance

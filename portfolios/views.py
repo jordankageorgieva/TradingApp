@@ -1,4 +1,4 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import ListAPIView, RetrieveAPIView
@@ -37,7 +37,6 @@ class PortfolioSummaryAPIView(APIView):
         )
 
         summary = get_portfolio_summary(portfolio)
-        print(summary)
 
         serializer = PortfolioSummarySerializer(summary)
         return Response(serializer.data)

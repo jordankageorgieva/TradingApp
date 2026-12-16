@@ -1,10 +1,10 @@
-from django.utils import timezone
+# from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
-from rest_framework.generics import ListAPIView, RetrieveAPIView, CreateAPIView, UpdateAPIView
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.generics import ListAPIView, RetrieveAPIView, CreateAPIView, GenericAPIView
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
+# from rest_framework.views import APIView
 
 from portfolios.pagination import PortfolioPagination
 from trading.models import Trade
@@ -106,30 +106,58 @@ class TradeCreateAPIView(CreateAPIView):
     permission_classes = [IsAuthenticated]
 
 
-def calculate_profit_loss(trade):
-    if trade.side == 'BUY':
-        difference = trade.exit_price - trade.entry_price
-    else:
-        difference = trade.entry_price - trade.exit_price
+# def calculate_profit_loss(trade):
+#     if trade.side == 'BUY':
+#         difference = trade.exit_price - trade.entry_price
+#     else:
+#         difference = trade.entry_price - trade.exit_price
+#
+#     return difference * trade.quantity
 
-    return difference * trade.quantity
 
+# class TradeCloseAPIView(UpdateAPIView):
+#     serializer_class = TradeCloseSerializer
+#     permission_classes = [IsAuthenticated]
+#
+#     def get_queryset(self):
+#         return Trade.objects.filter(
+#             portfolio__user=self.request.user,
+#             status='OPEN'
+#         )
+#
+#     def perform_update(self, serializer):
+#         trade = serializer.save(
+#             status='CLOSED',
+#             closed_at=timezone.now()
+#         )
+#
+#         trade.profit_loss = calculate_profit_loss(trade)
+#         trade.save(update_fields=['profit_loss'])
 
-class TradeCloseAPIView(UpdateAPIView):
+class TradeCloseAPIView(GenericAPIView):
     serializer_class = TradeCloseSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Trade.objects.none()
+
         return Trade.objects.filter(
             portfolio__user=self.request.user,
-            status='OPEN'
         )
 
-    def perform_update(self, serializer):
-        trade = serializer.save(
-            status='CLOSED',
-            closed_at=timezone.now()
-        )
+    def post(self, request, *args, **kwargs):
+        trade = self.get_object()
 
-        trade.profit_loss = calculate_profit_loss(trade)
-        trade.save(update_fields=['profit_loss'])
+        if trade.status == Trade.TradeStatus.CLOSED:
+            return Response(
+                {'detail': 'Trade is already closed.'},
+                status=400
+            )
+
+        serializer = self.get_serializer( data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        trade.close(serializer.validated_data['exit_price'])
+
+        return Response(TradeSerializer(trade).data)
