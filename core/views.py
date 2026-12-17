@@ -1,4 +1,6 @@
 from django.shortcuts import render
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 
 # Create your views here.
 from rest_framework.views import APIView
@@ -6,6 +8,9 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 
 
+@extend_schema(
+    responses=OpenApiTypes.OBJECT
+)
 class HealthCheckView(APIView):
     permission_classes = [AllowAny]
 
