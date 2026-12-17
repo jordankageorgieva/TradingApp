@@ -10,6 +10,9 @@ A Django REST Framework application for managing trading portfolios, financial i
 - PostgreSQL
 - JWT Authentication
 - drf-spectacular (OpenAPI, Swagger UI and ReDoc)
+- Redis for caching market prices
+- Twelve Data API for external market data integration
+- Finnhub API for external market data integration
 
 ## Features
 
@@ -30,6 +33,9 @@ A Django REST Framework application for managing trading portfolios, financial i
 - Database backup and restore using Django fixtures
 - Custom Django management command for loading database data
 - Automated tests for core functionality and market price caching
+- External market data integration using Twelve Data and Finnhub APIs
+- Market price API endpoint
+- Redis caching for market data with configurable TTL
 
 ## Project Structure
 
@@ -147,7 +153,15 @@ The management command can be scheduled to run daily.
 
 For local development, it can be executed using Windows Task Scheduler.
 
-For production deployment, it can be scheduled using Linux Cron or Celery Beat.
+For production deployment, it can be scheduled using Linux Cron or another external scheduling service.
+
+Background Tasks and Caching
+
+Django management command for portfolio snapshots.
+
+Redis caching for market data with configurable TTL.
+
+No dedicated background task queue (e.g. Celery) implemented.
 
 ## Running Tests
 
@@ -196,3 +210,8 @@ python manage.py load_data
 The custom `load_data` management command loads records from `data_backup.json` located in the project root.
 
 **Note:** Load the fixture into an empty or appropriately prepared database to avoid duplicate records. The backup includes application data and user records.
+
+### Background Tasks and Caching
+- Django management command for portfolio snapshots.
+- Redis caching for market data.
+- No dedicated background task queue implemented.
