@@ -10,6 +10,14 @@ from portfolios.pagination import PortfolioPagination
 from trading.models import Trade
 from trading.serializers import TradeSerializer, TradeCreateSerializer, TradeCloseSerializer
 
+from accounts.permissions import IsAdminOrTraderReadOnly
+
+
+def get_trade_queryset(user):
+    if user.groups.filter(name='Admin').exists():
+        return Trade.objects.all()
+
+    return Trade.objects.filter(portfolio__user=user)
 
 # Create your views here.
 @extend_schema(
@@ -46,7 +54,7 @@ from trading.serializers import TradeSerializer, TradeCreateSerializer, TradeClo
 )
 class TradeListAPIView(ListAPIView):
     serializer_class = TradeSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrTraderReadOnly]
     # we use already defined pagination class for portfolios, as it is the same for trades
     pagination_class = PortfolioPagination
 
@@ -54,9 +62,7 @@ class TradeListAPIView(ListAPIView):
         if getattr(self, "swagger_fake_view", False):
             return Trade.objects.none()
 
-        queryset = Trade.objects.filter(
-            portfolio__user=self.request.user
-        )
+        queryset = get_trade_queryset(self.request.user)
 
         status = self.request.query_params.get('status')
         if status:
@@ -90,20 +96,18 @@ class TradeListAPIView(ListAPIView):
 
 class TradeDetailAPIView(RetrieveAPIView):
     serializer_class = TradeSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrTraderReadOnly]
     lookup_field = 'pk'
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Trade.objects.none()
 
-        return Trade.objects.filter(
-            portfolio__user=self.request.user
-        )
+        return get_trade_queryset(self.request.user)
 
 class TradeCreateAPIView(CreateAPIView):
     serializer_class = TradeCreateSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrTraderReadOnly]
 
 
 # def calculate_profit_loss(trade):
@@ -136,15 +140,13 @@ class TradeCreateAPIView(CreateAPIView):
 
 class TradeCloseAPIView(GenericAPIView):
     serializer_class = TradeCloseSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrTraderReadOnly]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Trade.objects.none()
 
-        return Trade.objects.filter(
-            portfolio__user=self.request.user,
-        )
+        return get_trade_queryset(self.request.user)
 
     def post(self, request, *args, **kwargs):
         trade = self.get_object()

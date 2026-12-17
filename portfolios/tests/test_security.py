@@ -1,5 +1,6 @@
 # Create your tests here.
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 
 from portfolios.models import Portfolio
 
@@ -13,14 +14,19 @@ User = get_user_model()
 class PortfolioSecurityTests(APITestCase):
 
     def setUp(self):
+        trader_group, _ = Group.objects.get_or_create(name='Trader')
+
         self.user_a = User.objects.create_user(
             username='user_a',
             password='test123'
         )
+        self.user_a.groups.add(trader_group)
+
         self.user_b = User.objects.create_user(
             username='user_b',
             password='test123'
         )
+        self.user_b.groups.add(trader_group)
 
         self.portfolio_b = Portfolio.objects.create(
             user=self.user_b,

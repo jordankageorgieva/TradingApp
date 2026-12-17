@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 
 from portfolios.models import Portfolio
 from rest_framework.test import APITestCase
@@ -14,17 +15,21 @@ User = get_user_model()
 class PortfolioAPITest(APITestCase):
 
     def setUp(self):
+        trader_group, _ = Group.objects.get_or_create(name='Trader')
+
         self.user = User.objects.create_user(
             username='user1',
             email='user1@example.com',
             password='testpassword123'
         )
+        self.user.groups.add(trader_group)
 
         self.other_user = User.objects.create_user(
             username='user2',
             email='user2@example.com',
             password='testpassword123'
         )
+        self.other_user.groups.add(trader_group)
 
         self.portfolio = Portfolio.objects.create(
             name='My Portfolio',

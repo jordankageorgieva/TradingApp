@@ -7,6 +7,8 @@ from portfolios.models import Portfolio
 from instruments.models import Instrument
 from django.contrib.auth import get_user_model
 
+from django.contrib.auth.models import Group
+
 from decimal import Decimal
 
 User = get_user_model()
@@ -18,6 +20,9 @@ class TradeSecurityTests(APITestCase):
             username='trader_a',
             password='test123'
         )
+        trader_group, _ = Group.objects.get_or_create(name='Trader')
+        self.user_a.groups.add(trader_group)
+
         self.user_b = User.objects.create_user(
             username='trader_b',
             password='test123'

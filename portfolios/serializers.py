@@ -1,3 +1,5 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from portfolios.models import Portfolio
@@ -66,6 +68,7 @@ class PortfolioSerializer(serializers.ModelSerializer):
         model = Portfolio
         fields = '__all__'
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_summary(self, obj):
         return get_portfolio_summary(obj)
 

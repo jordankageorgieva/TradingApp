@@ -30,10 +30,23 @@ class TradeCreateSerializer(serializers.ModelSerializer):
             'planned_risk',
         ]
 
+    # def validate_portfolio(self, value):
+    #     user = self.context['request'].user
+    #
+    #     if value.user != user:
+    #         raise serializers.ValidationError(
+    #             'You can only create trades in your own portfolios.'
+    #         )
+    #
+    #     return value
+
+    # the admin user can create trades in any portfolio, so we need to check if the user is an admin or not
     def validate_portfolio(self, value):
         user = self.context['request'].user
 
-        if value.user != user:
+        is_admin = user.groups.filter(name='Admin').exists()
+
+        if not is_admin and value.user != user:
             raise serializers.ValidationError(
                 'You can only create trades in your own portfolios.'
             )

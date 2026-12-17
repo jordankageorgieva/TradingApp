@@ -1,12 +1,11 @@
 
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
-
 class IsAdminOrTraderReadOnly(BasePermission):
     """
-    Admin: all HTTP methods.
-    Trader: all HTTP methods.
-    ReadOnly: safe methods only (GET, HEAD, OPTIONS).
+    Admin: full access.
+    Trader: full access to own data.
+    ReadOnly: read-only access to own data.
     """
 
     def has_permission(self, request, view):
@@ -15,16 +14,20 @@ class IsAdminOrTraderReadOnly(BasePermission):
         if not user or not user.is_authenticated:
             return False
 
-        groups = user.groups.values_list('name', flat=True)
+        groups = set(
+            user.groups.values_list('name', flat=True)
+        )
 
-        if 'Admin' in groups or 'Trader' in groups:
+        if 'Admin' in groups:
             return True
 
-        if 'ReadOnly' in groups and request.method in SAFE_METHODS:
+        if 'Trader' in groups:
             return True
+
+        if 'ReadOnly' in groups:
+            return request.method in SAFE_METHODS
 
         return False
-
 
 class IsAdminGroup(BasePermission):
     """Only members of the Admin group."""
