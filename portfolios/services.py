@@ -52,16 +52,26 @@ def get_portfolio_performance(portfolio):
     summary = get_portfolio_summary(portfolio)
 
     initial_balance = summary['initial_balance']
+    deposits = summary['deposits']
+    withdrawals = summary['withdrawals']
     equity = summary['equity']
 
-    if initial_balance:
-        total_return = (
-            (equity - initial_balance) / initial_balance
+    invested_capital = (
+        initial_balance
+        + deposits
+        - withdrawals
+    )
+
+    total_return = equity - invested_capital
+
+    if invested_capital > 0:
+        total_return_percent = (
+            total_return / invested_capital
         ) * Decimal('100')
     else:
-        total_return = Decimal('0.00')
+        total_return_percent = Decimal('0.00')
 
     return {
         **summary,
-        'total_return_percent': total_return,
+        'total_return_percent': total_return_percent,
     }
