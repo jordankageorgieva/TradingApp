@@ -97,6 +97,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedPortfolioListList'
           description: ''
+    post:
+      operationId: api_portfolios_create
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+        description: Filter portfolios by active status
+      - in: query
+        name: ordering
+        schema:
+          type: string
+        description: Order portfolios by name, balance(current_balance) or creation
+          date(created_at)
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortfolioCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PortfolioCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PortfolioCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioCreate'
+          description: ''
   /api/portfolios/{id}/:
     get:
       operationId: api_portfolios_retrieve
@@ -117,6 +154,82 @@ paths:
               schema:
                 $ref: '#/components/schemas/Portfolio'
           description: ''
+    put:
+      operationId: api_portfolios_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortfolioUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PortfolioUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PortfolioUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioUpdate'
+          description: ''
+    patch:
+      operationId: api_portfolios_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPortfolioUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPortfolioUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPortfolioUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioUpdate'
+          description: ''
+    delete:
+      operationId: api_portfolios_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/portfolios/{id}/performance/:
     get:
       operationId: api_portfolios_performance_retrieve
@@ -157,6 +270,154 @@ paths:
               schema:
                 $ref: '#/components/schemas/PortfolioSummary'
           description: ''
+  /api/positions/:
+    get:
+      operationId: api_positions_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPositionList'
+          description: ''
+    post:
+      operationId: api_positions_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PositionCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PositionCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionCreate'
+          description: ''
+  /api/positions/{id}/:
+    get:
+      operationId: api_positions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Position'
+          description: ''
+    put:
+      operationId: api_positions_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PositionUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PositionUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionUpdate'
+          description: ''
+    patch:
+      operationId: api_positions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPositionUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPositionUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPositionUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionUpdate'
+          description: ''
+    delete:
+      operationId: api_positions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/schema/:
     get:
       operationId: api_schema_retrieve
@@ -351,6 +612,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedTradeList'
           description: ''
+    post:
+      operationId: api_trades_create
+      parameters:
+      - in: query
+        name: instrument
+        schema:
+          type: integer
+        description: Filter trades by instrument ID
+      - in: query
+        name: ordering
+        schema:
+          type: string
+        description: Order trades by opening date (opened_at), closing date (closed_at),
+          profit/loss (profit_loss) or entry price (entry_price)
+      - in: query
+        name: side
+        schema:
+          type: string
+        description: 'Filter trades by side: BUY or SELL'
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: 'Filter trades by status: OPEN or CLOSED'
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TradeCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TradeCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TradeCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeCreate'
+          description: ''
   /api/trades/{id}/:
     get:
       operationId: api_trades_retrieve
@@ -370,6 +678,67 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Trade'
+          description: ''
+    put:
+      operationId: api_trades_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TradeUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TradeUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TradeUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeUpdate'
+          description: ''
+    patch:
+      operationId: api_trades_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTradeUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTradeUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTradeUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeUpdate'
           description: ''
   /api/trades/close/{id}/:
     post:
@@ -666,6 +1035,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PortfolioList'
+    PaginatedPositionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Position'
     PaginatedTradeList:
       type: object
       required:
@@ -689,6 +1081,61 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Trade'
+    PatchedPortfolioUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        currency:
+          type: string
+          maxLength: 3
+        is_active:
+          type: boolean
+    PatchedPositionUpdate:
+      type: object
+      properties:
+        side:
+          $ref: '#/components/schemas/SideEnum'
+        entry_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+        current_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+    PatchedTradeUpdate:
+      type: object
+      properties:
+        entry_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+        stop_loss:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+          nullable: true
+        take_profit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        planned_risk:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
     PatchedUserRoleUpdate:
       type: object
       properties:
@@ -761,6 +1208,22 @@ components:
       - transactions
       - updated_at
       - user
+    PortfolioCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        initial_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+      required:
+      - initial_balance
+      - name
     PortfolioList:
       type: object
       properties:
@@ -881,6 +1344,19 @@ components:
       - realized_pnl
       - unrealized_pnl
       - withdrawals
+    PortfolioUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        currency:
+          type: string
+          maxLength: 3
+        is_active:
+          type: boolean
+      required:
+      - name
     Position:
       type: object
       properties:
@@ -929,16 +1405,70 @@ components:
       - quantity
       - side
       - updated_at
+    PositionCreate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        portfolio:
+          type: integer
+        instrument:
+          type: integer
+        side:
+          $ref: '#/components/schemas/SideEnum'
+        entry_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+        current_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - entry_price
+      - id
+      - instrument
+      - portfolio
+      - quantity
+      - side
+    PositionUpdate:
+      type: object
+      properties:
+        side:
+          $ref: '#/components/schemas/SideEnum'
+        entry_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+        current_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - entry_price
+      - quantity
+      - side
     RoleEnum:
       enum:
+      - ReadOnly
       - Admin
       - Trader
-      - ReadOnly
       type: string
       description: |-
+        * `ReadOnly` - ReadOnly
         * `Admin` - Admin
         * `Trader` - Trader
-        * `ReadOnly` - ReadOnly
     SideEnum:
       enum:
       - BUY
@@ -1114,6 +1644,35 @@ components:
       - portfolio
       - quantity
       - side
+    TradeUpdate:
+      type: object
+      properties:
+        entry_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+        stop_loss:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+          nullable: true
+        take_profit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,5})?$
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        planned_risk:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - entry_price
+      - quantity
     Transaction:
       type: object
       properties:

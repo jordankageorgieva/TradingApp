@@ -5,9 +5,7 @@ from drf_spectacular.utils import extend_schema
 
 from rest_framework.generics import CreateAPIView, ListAPIView, get_object_or_404
 from rest_framework.permissions import AllowAny
-from rest_framework.views import APIView
 
-from accounts.permissions import IsAdminGroup
 from accounts.serializers import UserSerializer
 
 from django.contrib.auth.models import Group
