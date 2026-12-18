@@ -31,5 +31,5 @@ urlpatterns = [
     path('', include('instruments.urls')),
     path("admin/", admin.site.urls),
     path('api/positions/', include('positions.urls')),
-
+    path('api/transactions/', include('transactions.urls')),
 ]
