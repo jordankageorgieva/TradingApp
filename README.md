@@ -96,7 +96,10 @@ pip install -r requirements.txt
 
 ## Environment Configuration
 
-Create a `.env` file in the project root directory.
+Copy the example environment file and create your local configuration:
+
+```powershell
+Copy-Item .env.example .env
 
 Example:
 
