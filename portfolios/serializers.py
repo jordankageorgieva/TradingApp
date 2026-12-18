@@ -105,3 +105,37 @@ class PortfolioPerformanceSerializer(serializers.Serializer):
         max_digits=10,
         decimal_places=2
     )
+
+class PortfolioCreateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Portfolio
+        fields = [
+            'name',
+            'initial_balance',
+            'currency',
+        ]
+
+    def validate_initial_balance(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                'Initial balance must be greater than zero.'
+            )
+        return value
+
+    def create(self, validated_data):
+        validated_data['current_balance'] = validated_data['initial_balance']
+        validated_data['user'] = self.context['request'].user
+
+        return super().create(validated_data)
+
+
+class PortfolioUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Portfolio
+        fields = [
+            'name',
+            'currency',
+            'is_active',
+        ]

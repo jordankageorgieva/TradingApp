@@ -16,12 +16,17 @@ from portfolios.serializers import (
     PortfolioSummarySerializer,
     PortfolioListSerializer,
     PortfolioSerializer,
-    PortfolioPerformanceSerializer,
+    PortfolioPerformanceSerializer, PortfolioCreateSerializer, PortfolioUpdateSerializer,
 )
 from portfolios.services import (
     get_portfolio_summary,
     get_portfolio_performance,
 )
+from rest_framework.generics import (
+    ListCreateAPIView,
+    RetrieveUpdateDestroyAPIView,
+)
+
 
 def get_portfolio_queryset(user):
     if user.groups.filter(name='Admin').exists():
@@ -62,10 +67,50 @@ class PortfolioSummaryAPIView(APIView):
         )
     ]
 )
-class PortfolioListAPIView(ListAPIView):
+# class PortfolioListAPIView(ListAPIView):
+#     serializer_class = PortfolioListSerializer
+#     permission_classes = [IsAdminOrTraderReadOnly]
+#     pagination_class = PortfolioPagination
+#
+#     def get_queryset(self):
+#         if getattr(self, 'swagger_fake_view', False):
+#             return Portfolio.objects.none()
+#
+#         queryset = get_portfolio_queryset(self.request.user)
+#
+#         ordering = self.request.query_params.get('ordering')
+#
+#         allowed_ordering = [
+#             'name',
+#             '-name',
+#             'current_balance',
+#             '-current_balance',
+#             'created_at',
+#             '-created_at',
+#         ]
+#
+#         if ordering in allowed_ordering:
+#             queryset = queryset.order_by(ordering)
+#
+#         is_active = self.request.query_params.get('is_active')
+#
+#         if is_active is not None:
+#             queryset = queryset.filter(
+#                 is_active=is_active.lower() == 'true'
+#             )
+#
+#         return queryset
+
+class PortfolioListAPIView(ListCreateAPIView):
     serializer_class = PortfolioListSerializer
     permission_classes = [IsAdminOrTraderReadOnly]
     pagination_class = PortfolioPagination
+
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return PortfolioCreateSerializer
+
+        return PortfolioListSerializer
 
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):
@@ -76,12 +121,9 @@ class PortfolioListAPIView(ListAPIView):
         ordering = self.request.query_params.get('ordering')
 
         allowed_ordering = [
-            'name',
-            '-name',
-            'current_balance',
-            '-current_balance',
-            'created_at',
-            '-created_at',
+            'name', '-name',
+            'current_balance', '-current_balance',
+            'created_at', '-created_at',
         ]
 
         if ordering in allowed_ordering:
@@ -96,15 +138,33 @@ class PortfolioListAPIView(ListAPIView):
 
         return queryset
 
-class PortfolioDetailView(RetrieveAPIView):
-    serializer_class = PortfolioSerializer
+# class PortfolioDetailView(RetrieveAPIView):
+#     serializer_class = PortfolioSerializer
+#     permission_classes = [IsAdminOrTraderReadOnly]
+#
+#     def get_queryset(self):
+#         if getattr(self, 'swagger_fake_view', False):
+#             return Portfolio.objects.none()
+#
+#         return get_portfolio_queryset(self.request.user)
+class PortfolioDetailView(RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminOrTraderReadOnly]
+
+    def get_serializer_class(self):
+        if self.request.method in ['PUT', 'PATCH']:
+            return PortfolioUpdateSerializer
+
+        return PortfolioSerializer
 
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):
             return Portfolio.objects.none()
 
         return get_portfolio_queryset(self.request.user)
+
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.save(update_fields=['is_active', 'updated_at'])
 
 class PortfolioPerformanceView(APIView):
     permission_classes = [IsAdminOrTraderReadOnly]

@@ -4,12 +4,6 @@ from portfolios.views import PortfolioSummaryAPIView, PortfolioListAPIView, Port
     PortfolioPerformanceView
 
 urlpatterns =[
-    # path(
-    #     'summary/',
-    #     PortfolioSummaryAPIView.as_view(),
-    #     name='portfolio-summary'
-    # ),
-    # ====================
     path(
         '',
         PortfolioListAPIView.as_view(),
@@ -30,17 +24,4 @@ urlpatterns =[
         PortfolioPerformanceView.as_view(),
         name='portfolio-performance'
     ),
-    #=======================
-    # path('api/portfolios/<int:portfolio_id>/', include([
-    #     path(
-    #         '',
-    #         PortfolioDetailView.as_view(),
-    #         name='portfolio-detail'
-    #     ),
-    #     path(
-    #         'summary/',
-    #         PortfolioSummaryAPIView.as_view(),
-    #         name='portfolio-summary'
-    #     ),
-    # ])),
 ]
