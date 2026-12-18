@@ -126,3 +126,69 @@ class TradeCloseSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         instance.close(validated_data['exit_price'])
         return instance
+
+
+class TradeUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Trade
+        fields = [
+            'entry_price',
+            'stop_loss',
+            'take_profit',
+            'quantity',
+            'planned_risk',
+        ]
+
+    def validate_entry_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                'Entry price must be greater than zero.'
+            )
+        return value
+
+    def validate_quantity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                'Quantity must be greater than zero.'
+            )
+        return value
+
+    def validate_planned_risk(self, value):
+        if value is not None and value <= 0:
+            raise serializers.ValidationError(
+                'Planned risk must be greater than zero.'
+            )
+        return value
+
+    def validate(self, attrs):
+        instance = self.instance
+
+        side = instance.side
+        entry_price = attrs.get('entry_price', instance.entry_price)
+        stop_loss = attrs.get('stop_loss', instance.stop_loss)
+        take_profit = attrs.get('take_profit', instance.take_profit)
+
+        if side == Trade.TradeSide.BUY:
+            if stop_loss is not None and stop_loss >= entry_price:
+                raise serializers.ValidationError({
+                    'stop_loss': 'For BUY, stop loss must be below entry price.'
+                })
+
+            if take_profit is not None and take_profit <= entry_price:
+                raise serializers.ValidationError({
+                    'take_profit': 'For BUY, take profit must be above entry price.'
+                })
+
+        elif side == Trade.TradeSide.SELL:
+            if stop_loss is not None and stop_loss <= entry_price:
+                raise serializers.ValidationError({
+                    'stop_loss': 'For SELL, stop loss must be above entry price.'
+                })
+
+            if take_profit is not None and take_profit >= entry_price:
+                raise serializers.ValidationError({
+                    'take_profit': 'For SELL, take profit must be below entry price.'
+                })
+
+        return attrs

@@ -2,15 +2,20 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import ListAPIView, RetrieveAPIView, CreateAPIView, GenericAPIView
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-# from rest_framework.views import APIView
 
 from portfolios.pagination import PortfolioPagination
 from trading.models import Trade
-from trading.serializers import TradeSerializer, TradeCreateSerializer, TradeCloseSerializer
+from trading.serializers import TradeSerializer, TradeCreateSerializer, TradeCloseSerializer, TradeUpdateSerializer
 
 from accounts.permissions import IsAdminOrTraderReadOnly
+
+from rest_framework.generics import (
+    ListCreateAPIView,
+    RetrieveUpdateAPIView,
+    GenericAPIView,
+)
+from rest_framework.exceptions import ValidationError
 
 
 def get_trade_queryset(user):
@@ -52,21 +57,26 @@ def get_trade_queryset(user):
         )
     ]
 )
-class TradeListAPIView(ListAPIView):
+
+class TradeListAPIView(ListCreateAPIView):
     serializer_class = TradeSerializer
     permission_classes = [IsAdminOrTraderReadOnly]
-    # we use already defined pagination class for portfolios, as it is the same for trades
     pagination_class = PortfolioPagination
 
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return TradeCreateSerializer
+        return TradeSerializer
+
     def get_queryset(self):
-        if getattr(self, "swagger_fake_view", False):
+        if getattr(self, 'swagger_fake_view', False):
             return Trade.objects.none()
 
         queryset = get_trade_queryset(self.request.user)
 
-        status = self.request.query_params.get('status')
-        if status:
-            queryset = queryset.filter(status=status.upper())
+        trade_status = self.request.query_params.get('status')
+        if trade_status:
+            queryset = queryset.filter(status=trade_status.upper())
 
         side = self.request.query_params.get('side')
         if side:
@@ -79,14 +89,10 @@ class TradeListAPIView(ListAPIView):
         ordering = self.request.query_params.get('ordering')
 
         allowed_ordering = [
-            'opened_at',
-            '-opened_at',
-            'closed_at',
-            '-closed_at',
-            'profit_loss',
-            '-profit_loss',
-            'entry_price',
-            '-entry_price',
+            'opened_at', '-opened_at',
+            'closed_at', '-closed_at',
+            'profit_loss', '-profit_loss',
+            'entry_price', '-entry_price',
         ]
 
         if ordering in allowed_ordering:
@@ -94,49 +100,36 @@ class TradeListAPIView(ListAPIView):
 
         return queryset
 
-class TradeDetailAPIView(RetrieveAPIView):
+
+class TradeDetailAPIView(RetrieveUpdateAPIView):
     serializer_class = TradeSerializer
     permission_classes = [IsAdminOrTraderReadOnly]
-    lookup_field = 'pk'
 
     def get_queryset(self):
-        if getattr(self, "swagger_fake_view", False):
+        if getattr(self, 'swagger_fake_view', False):
             return Trade.objects.none()
 
         return get_trade_queryset(self.request.user)
 
+    def get_serializer_class(self):
+        if self.request.method in ['PUT', 'PATCH']:
+            return TradeUpdateSerializer
+        return TradeSerializer
+
+    def update(self, request, *args, **kwargs):
+        trade = self.get_object()
+
+        if trade.status == Trade.TradeStatus.CLOSED:
+            raise ValidationError({
+                'detail': 'Closed trades cannot be modified.'
+            })
+
+        return super().update(request, *args, **kwargs)
+
+
 class TradeCreateAPIView(CreateAPIView):
     serializer_class = TradeCreateSerializer
     permission_classes = [IsAdminOrTraderReadOnly]
-
-
-# def calculate_profit_loss(trade):
-#     if trade.side == 'BUY':
-#         difference = trade.exit_price - trade.entry_price
-#     else:
-#         difference = trade.entry_price - trade.exit_price
-#
-#     return difference * trade.quantity
-
-
-# class TradeCloseAPIView(UpdateAPIView):
-#     serializer_class = TradeCloseSerializer
-#     permission_classes = [IsAuthenticated]
-#
-#     def get_queryset(self):
-#         return Trade.objects.filter(
-#             portfolio__user=self.request.user,
-#             status='OPEN'
-#         )
-#
-#     def perform_update(self, serializer):
-#         trade = serializer.save(
-#             status='CLOSED',
-#             closed_at=timezone.now()
-#         )
-#
-#         trade.profit_loss = calculate_profit_loss(trade)
-#         trade.save(update_fields=['profit_loss'])
 
 class TradeCloseAPIView(GenericAPIView):
     serializer_class = TradeCloseSerializer
